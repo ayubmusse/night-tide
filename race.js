@@ -107,7 +107,7 @@ function pulse(){
  if(hint.textContent!==msg)hint.textContent=msg
 }
 function results(){
- state='done';clearInput();pause.hidden=pad.hidden=menu.hidden=$('#hud').hidden=$('#mode').hidden=true
+ radio98.stop();state='done';clearInput();pause.hidden=pad.hidden=menu.hidden=$('#hud').hidden=$('#mode').hidden=true
  pulse()
  const best=!pb||time<pb
  if(best)stats.bests[runKey]=time
@@ -191,10 +191,10 @@ function show(title,description,button){
 function start(){
  if(state==='race')return
  clearInput();last=performance.now();if(state!=='paused'){reset();begin()}
- $('#routes').hidden=$('#summary').hidden=true;state='race';menu.hidden=true;pad.hidden=pause.hidden=false
+ $('#routes').hidden=$('#summary').hidden=true;radio98.run();state='race';menu.hidden=true;pad.hidden=pause.hidden=false
  $('#mode').hidden=auto;track=(stick.clientWidth-thumb.clientWidth)/2-6
 }
-function stop(){if(state==='race'){state='paused';pulse();show('PAUS　 /　 COSTA LUCIA','Tryck på Fortsätt för att köra vidare.','FORTSÄTT')}}
+function stop(){if(state==='race'){radio98.stop();state='paused';pulse();show('PAUS　 /　 COSTA LUCIA','Tryck på Fortsätt för att köra vidare.','FORTSÄTT')}}
 $('#back').onclick=()=>{
  state='menu';reset();$('#routes').hidden=$('#summary').hidden=false;$('#back').hidden=true
  $('#prev').hidden=$('#next').hidden=$('#car').hidden=false
@@ -265,7 +265,7 @@ onkeyup=e=>{advance(performance.now());keys[e.key.length===1?e.key.toLowerCase()
 pad.oncontextmenu=e=>e.preventDefault()
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 let ac,osc,gain,enabled=false
-sound.onclick=()=>{if(!ac){ac=new AudioContext();osc=ac.createOscillator();gain=ac.createGain();osc.type='triangle';osc.connect(gain);gain.connect(ac.destination);gain.gain.value=0;osc.start()}ac.resume();enabled=!enabled;sound.textContent=enabled?'Ljud på':'Ljud av';sound.blur()}
+sound.onclick=()=>{if(!ac){ac=new AudioContext();osc=ac.createOscillator();gain=ac.createGain();osc.type='triangle';osc.connect(gain);gain.connect(ac.destination);gain.gain.value=0;osc.start()}ac.resume();enabled=!enabled;sound.textContent=enabled?'Motor på':'Motor av';sound.blur()}
 const T=THREE,scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.08,480)
 let renderer
 try{renderer=new T.WebGLRenderer({canvas:c,antialias:true,powerPreference:'high-performance'})}catch(e){location.replace('classic.html'+location.search+location.hash);throw e}

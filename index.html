@@ -59,15 +59,59 @@ main:before{border:none;inset:auto;left:64%;top:69%;transform:translate(-50%,-50
 #share{color:#7cffdb}#share:disabled{opacity:.55}
 @media(orientation:portrait){#routes{margin-top:8px}#summary{margin-top:6px}#title{top:7%}h1{font-size:min(12vw,7.4vh)}#desc{font-size:11px}}
 @media(max-height:520px){#desc{display:none}#routes button{font-size:11px;min-height:34px;padding:0 9px}#routes{margin-top:7px}#prompt{top:14%;font-size:10px;padding:4px 10px}#summary{margin-top:5px;font-size:11px}#end p{margin:6px}#end h2{margin-top:4px}.actions{margin-top:9px}}
+
+main[hidden]~nav #fm{display:none}
+#fm{color:#ffda99}
+#radio{width:min(92vw,360px);max-height:92dvh;background:#17141b;color:white;border:1px solid #ffdcaf66;border-radius:20px;padding:18px;overflow:auto;touch-action:pan-y}
+#radio::backdrop{background:#04040bc9}
+#radio *{touch-action:pan-y}
+#radio header,#radio label{display:flex;align-items:center;justify-content:space-between}
+#radio button{min-height:40px;padding:6px 12px}
+#radio select{width:100%;margin:16px 0;background:#312932;color:#ffe1b9;padding:10px 4px;font-size:16px;border-radius:8px}
+#radio input{accent-color:#ffce90;width:65%;touch-action:none}
+#radio label{margin-top:16px}
+#radio p{margin-bottom:0;font:13px Arial;color:#dfcbb9}
+@media(orientation:portrait){main:not([hidden])~nav{flex-direction:column;top:max(2%,env(safe-area-inset-top))}main:not([hidden])~nav button{padding:5px 10px;min-height:38px}}
 </style>
 <canvas></canvas><div id="hud" hidden><div id="rank"></div><div id="clock"><span id="timer"></span><div id="bar"><div id="progress"></div></div></div><div id="speed"></div></div>
 <main><div id="title"><small>AM 98　 /　 AYUB MUSSE</small><h1>NIGHT<br><em>TIDE</em></h1><b id="route">COSTA LUCIA　 /　4,8 KM</b><div id="routes"><button id="daily">Sprint</button><button id="long">Grand Prix</button></div><span id="summary"></span></div>
 <img id="hero" src="show3.png" alt="Sportbil" draggable="false">
 <p id="desc">Dra för att styra • Turkosa portar ger turbo</p>
 <div id="dock"><div id="choose"><button id="back" hidden style="font: bold 15px Arial;border-radius:12px">Garage</button><button id="prev" aria-label="Föregående bil">‹</button><div id="car"><small id="tag"></small><div id="model"></div><div id="spec"></div></div><button id="next" aria-label="Nästa bil">›</button></div><button id="go">STARTA RACE　→</button></div></main>
-<div id="pad" hidden><div id="stick" aria-label="Styrning"><span>‹</span><i id="thumb"></i><span>›</span></div><button id="brake">Broms</button><button id="auto">Auto ✓</button></div><nav><button id="mode" hidden>Auto</button><button id="sound">Ljud av</button><button id="pause" hidden>Ⅱ</button></nav>
+<div id="pad" hidden><div id="stick" aria-label="Styrning"><span>‹</span><i id="thumb"></i><span>›</span></div><button id="brake">Broms</button><button id="auto">Auto ✓</button></div><nav><button id="fm">♫ Radio</button><button id="mode" hidden>Auto</button><button id="sound">Motor av</button><button id="pause" hidden>Ⅱ</button></nav>
 <div id="burst" hidden></div><div id="prompt" hidden></div>
 <section id="end" hidden>
 <article><small id="event"></small><h2 id="headline"></h2><strong id="resultTime"></strong><p id="personal"></p><p id="figures"></p><p id="tally"></p><div id="sponsor"></div>
 <div class="actions"><button id="again">Kör igen</button><button id="share">Dela bild</button><button id="home">Garage</button><button id="copy" hidden>Utmana</button></div><div id="shareText"></div></article></section>
-<script src="three.min.js"></script><script src="race.js"></script></html>
+
+<dialog id="radio"><header><small>AM 98 / Night Tide Radio</small><button id="closeFM">Stäng</button></header>
+<select aria-label="Låt" id="songs"><option>Yasin – Flygplansläge 2</option><option>Yasin – Hargeysa</option><option>Yasin feat. Headie One – Lighter</option><option>Yasin × Einár × Dree Low V2</option><option>Naod × ASME – Simmar</option></select>
+<header><button id="previousFM">‹ Förra</button><button id="playFM">Spela</button><button id="skipFM">Nästa ›</button></header>
+<label>Volym<input type="range" min="0" max="100" value="65" id="volumeFM"></label>
+<p id="infoFM">Musiken startar när du kör.</p></dialog>
+<script>const songsFM=["nt0.mp3", "nt1.mp3", "nt2.mp3", "nt3.mp3", "nt4.mp3"];
+const radio98=(()=>{
+const el=id=>document.getElementById(id),box=el('radio'),list=el('songs'),a=new Audio(),play=el('playFM'),info=el('infoFM')
+let active=true,ctx,g
+function volume(){if(g)g.gain.value=el('volumeFM').value/100;else a.volume=el('volumeFM').value/100}
+function run(){
+ if(!active)return
+ if(!a.src)a.src=songsFM[list.selectedIndex]
+ if(!ctx&&window.AudioContext){try{ctx=new AudioContext();g=ctx.createGain();ctx.createMediaElementSource(a).connect(g).connect(ctx.destination)}catch{}}
+ ctx?.resume();volume()
+ a.play().catch(e=>{if(e.name!=='AbortError')info.textContent='Tryck på Spela för att starta musiken.'})
+}
+function change(n){list.selectedIndex=(list.selectedIndex+n+5)%5;a.src=songsFM[list.selectedIndex];active=true;run()}
+document.getElementById('sound').textContent='Motor av';el('fm').onclick=()=>box.showModal()
+box.onkeydown=e=>e.stopPropagation()
+el('closeFM').onclick=()=>box.close()
+el('volumeFM').oninput=volume
+el('previousFM').onclick=()=>change(-1)
+el('skipFM').onclick=a.onended=()=>change(1)
+list.onchange=()=>change(0)
+play.onclick=()=>{active=a.paused;if(active)run();else a.pause()}
+a.onplaying=()=>{play.textContent='Pausa';info.textContent='Spår '+(list.selectedIndex+1)+' av 5 · Spelas nu'}
+a.onpause=()=>{play.textContent='Spela';info.textContent=active?'Musiken fortsätter när du kör.':'Musiken är avstängd.'}
+return {run,stop:()=>a.pause()}
+})()
+</script><script src="three.min.js"></script><script src="race.js?fm=1"></script></html>
