@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),c=$('canvas'),menu=$('main'),go=$('#go'),pad=$('#pad'),pause=$('#pause'),sound=$('#sound'),pi=Math.PI,S=Math.sin,C=Math.cos,clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
-let state='menu',z=0,x=0,v=0,dx=0,time=0,boost=0,flash=0,hit=0,ai=[],keys={},rank=5,record=0,finish=4800,view=0
-try{record=+localStorage.am98||0}catch{}
+let state='menu',z=0,x=0,v=0,dx=0,time=0,boost=0,flash=0,hit=0,ai=[],keys={},rank=5,record=0,finish=45000,view=0
+
 function reset(){z=x=v=dx=time=boost=flash=hit=0;rank=5;ai=[-4.3,1.6,-1.7,4.4].map((p,i)=>({x:p,z:9+i*6,s:44+i*2.3,i:i+1,p}));keys={}}
 reset()
 const path=t=>32*S(t/100)+18*S(t/68)+60*S(t/190),slope=t=>.32*C(t/100)+18/68*C(t/68)+60/190*C(t/190)
@@ -51,21 +51,21 @@ choose(0)
 $('#prev').onclick=()=>choose(-1);$('#next').onclick=()=>choose(1)
 const dayKey=()=>Number(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,''))
 const query=new URLSearchParams(location.search)
-const invite=/^#nt-(\d{8}|0)-([0-4])-(\d{4,7})$/.exec(location.hash)
+const invite=/^#ntlong-(\d{8}|0)-([0-4])-(\d{4,7})$/.exec(location.hash)
 let targetMs=invite?Number(invite[3]):0
-let day=invite?+invite[1]:dayKey(),short=1440,hits=0,streak=0,chain=0,maxSpeed=0,medal='',perfect=0,pb=0,runKey='',poster=null
+let day=invite?+invite[1]:dayKey(),short=15000,hits=0,streak=0,chain=0,maxSpeed=0,medal='',perfect=0,pb=0,runKey='',poster=null
 let stats={races:0,wins:0,gates:0,bests:{},days:[]}
 try{let raw=JSON.parse(localStorage.getItem('nt-riviera-v2'));if(raw&&raw.bests&&Array.isArray(raw.days))stats=raw}catch{}
 const promo=query.get('demo')==='1'?'SPONSORDEMO   /   AM 98':''
 const isPages=location.hostname==='ayubmusse.github.io'
 function routeName(){return day?'Sprint  •  '+String(day).slice(6)+'/'+String(day).slice(4,6):'Grand Prix'}
 function routeUI(){
- finish=day?short:4800
+ finish=day?short:45000
  $('#prev').disabled=$('#next').disabled=!!targetMs
  $('#daily').setAttribute('aria-pressed',String(!!day))
  $('#long').setAttribute('aria-pressed',String(!day))
- $('#route').textContent=targetMs?'Slå '+clock(targetMs/1000):day?'Dagens sprint   /   1,44 km':'Costa Lucia   /   4,8 km'
- let best=stats.bests['d'+day]||(!day?record:0)
+ $('#route').textContent=targetMs?'Slå '+clock(targetMs/1000):day?'Dagens sprint   /   15 km':'Costa Lucia   /   45 km'
+ let best=stats.bests['endurance-'+day]||(!day?record:0)
  $('#summary').textContent=(best?'Bäst '+clock(best)+'   ·   ':'')+stats.wins+' vinster'
  $('#desc').textContent=promo?'SPONSORDEMO  /  AM 98':'Dra för att styra • Träffa portens mitt för extra turbo'
 }
@@ -78,7 +78,7 @@ $('#daily').onclick=()=>selectRoute(dayKey())
 $('#long').onclick=()=>selectRoute(0)
 function begin(){
  if(!targetMs&&day)day=dayKey()
- finish=day?short:4800;runKey='d'+day
+ finish=day?short:45000;runKey='endurance-'+day
  hits=streak=chain=maxSpeed=perfect=0
  pb=stats.bests[runKey]||(!day?record:0)
  $('#end').hidden=true;$('#prompt').hidden=false
@@ -101,9 +101,11 @@ function pulse(){
  if(state!=='race'){hint.hidden=$('#burst').hidden=true;return}
  $('#burst').style.opacity=hit>.12?'.3':boost>0?'.86':'0'
  let next=(Math.floor(z/180)+1)*180
+ const left=finish-z
+ const distance=left>=1000?(Math.ceil(left/100)/10).toFixed(1).replace('.',',')+' KM':Math.ceil(left)+' M'
  if(time<1.6||flash>0)return
  let diff=gate(next/180)-x
- let msg=next>=finish?'MÅL   '+Math.ceil(finish-z)+' M':(diff<-1?'◀ ':diff>1?'▶ ':'◆ ')+Math.ceil(next-z)+' M  ·  '+hits+'/'+Math.floor((finish-1)/180)
+ let msg=next>=finish?'MÅL   '+Math.ceil(finish-z)+' M':(diff<-1?'◀ ':diff>1?'▶ ':'◆ ')+Math.ceil(next-z)+' M  ·  '+distance+' KVAR'
  if(hint.textContent!==msg)hint.textContent=msg
 }
 function results(){
@@ -159,7 +161,7 @@ $('#share').onclick=async()=>{
  $('#shareText').textContent='Resultatbilden är klar att spara.'
 }
 $('#copy').onclick=async()=>{
- const url=new URL('./',location.href);url.hash='nt-'+day+'-'+selected+'-'+Math.round(time*1000)
+ const url=new URL('./',location.href);url.hash='ntlong-'+day+'-'+selected+'-'+Math.round(time*1000)
  try{await navigator.clipboard.writeText(url.href);$('#shareText').textContent='Utmaningslänk kopierad'}catch{$('#shareText').textContent=url.href}
 }
 $('#again').onclick=()=>{state='menu';start()}
@@ -198,7 +200,7 @@ function stop(){if(state==='race'){radio98.stop();state='paused';pulse();show('P
 $('#back').onclick=()=>{
  state='menu';reset();$('#routes').hidden=$('#summary').hidden=false;$('#back').hidden=true
  $('#prev').hidden=$('#next').hidden=$('#car').hidden=false
- show('COSTA LUCIA　 /　4,8 KM','Dra för att styra • Turkosa portar ger turbo','STARTA RACE');routeUI()
+ show('COSTA LUCIA　 /　45 KM','Dra för att styra • Turkosa portar ger turbo','STARTA RACE');routeUI()
 }
 go.onclick=start;pause.onclick=stop;onblur=stop
 function advance(t){
@@ -362,7 +364,7 @@ let a=point(360)
 for(let j=Math.floor(z)+359;j>z-5.8;j--){
 let d=j-z
 if(j%20===0)items.push([d,'tree',j])
-if(d>0&&j%2===0&&[640,2150,3800].some(o=>j>=o&&j<=o+176&&(j-o)%22===0))items.push([d,'arch',j])
+if(d>0&&j%2===0&&[640,2150,3800].some(o=>j%4800>=o&&j%4800<=o+176&&(j%4800-o)%22===0))items.push([d,'arch',j])
 if(j%36===0&&j%710>490)items.push([d,'tower',j])
 if(j%180===0&&j>0&&j<finish)items.push([d,'gate',j])
 if(j===finish)items.push([d,'end',j])
