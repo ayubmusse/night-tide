@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),c=$('canvas'),menu=$('main'),go=$('#go'),pad=$('#pad'),pause=$('#pause'),sound=$('#sound'),pi=Math.PI,S=Math.sin,C=Math.cos,clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
-let state='menu',z=0,x=0,v=0,dx=0,time=0,boost=0,flash=0,hit=0,ai=[],keys={},rank=5,record=0,finish=45000,view=0
+let state='menu',z=0,x=0,v=0,dx=0,time=0,boost=0,flash=0,hit=0,ai=[],keys={},rank=5,record=0,finish=12000,view=0
 
 function reset(){z=x=v=dx=time=boost=flash=hit=0;rank=5;ai=[-4.3,1.6,-1.7,4.4].map((p,i)=>({x:p,z:9+i*6,s:44+i*2.3,i:i+1,p}));keys={}}
 reset()
@@ -51,21 +51,21 @@ choose(0)
 $('#prev').onclick=()=>choose(-1);$('#next').onclick=()=>choose(1)
 const dayKey=()=>Number(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,''))
 const query=new URLSearchParams(location.search)
-const invite=/^#ntlong-(\d{8}|0)-([0-4])-(\d{4,7})$/.exec(location.hash)
+const invite=/^#ntquick-(\d{8}|0)-([0-4])-(\d{4,7})$/.exec(location.hash)
 let targetMs=invite?Number(invite[3]):0
-let day=invite?+invite[1]:dayKey(),short=15000,hits=0,streak=0,chain=0,maxSpeed=0,medal='',perfect=0,pb=0,runKey='',poster=null
+let day=invite?+invite[1]:dayKey(),short=11000,hits=0,streak=0,chain=0,maxSpeed=0,medal='',perfect=0,pb=0,runKey='',poster=null
 let stats={races:0,wins:0,gates:0,bests:{},days:[]}
 try{let raw=JSON.parse(localStorage.getItem('nt-riviera-v2'));if(raw&&raw.bests&&Array.isArray(raw.days))stats=raw}catch{}
 const promo=query.get('demo')==='1'?'SPONSORDEMO   /   AM 98':''
 const isPages=location.hostname==='ayubmusse.github.io'
 function routeName(){return day?'Sprint  •  '+String(day).slice(6)+'/'+String(day).slice(4,6):'Grand Prix'}
 function routeUI(){
- finish=day?short:45000
+ finish=day?short:12000
  $('#prev').disabled=$('#next').disabled=!!targetMs
  $('#daily').setAttribute('aria-pressed',String(!!day))
  $('#long').setAttribute('aria-pressed',String(!day))
- $('#route').textContent=targetMs?'Slå '+clock(targetMs/1000):day?'Dagens sprint   /   15 km':'Costa Lucia   /   45 km'
- let best=stats.bests['endurance-'+day]||(!day?record:0)
+ $('#route').textContent=targetMs?'Slå '+clock(targetMs/1000):day?'Dagens sprint   /   11 km':'Costa Lucia   /   12 km'
+ let best=stats.bests['quick11-12-'+day]||(!day?record:0)
  $('#summary').textContent=(best?'Bäst '+clock(best)+'   ·   ':'')+stats.wins+' vinster'
  $('#desc').textContent=promo?'SPONSORDEMO  /  AM 98':'Dra för att styra • Träffa portens mitt för extra turbo'
 }
@@ -78,7 +78,7 @@ $('#daily').onclick=()=>selectRoute(dayKey())
 $('#long').onclick=()=>selectRoute(0)
 function begin(){
  if(!targetMs&&day)day=dayKey()
- finish=day?short:45000;runKey='endurance-'+day
+ finish=day?short:12000;runKey='quick11-12-'+day
  hits=streak=chain=maxSpeed=perfect=0
  pb=stats.bests[runKey]||(!day?record:0)
  $('#end').hidden=true;$('#prompt').hidden=false
@@ -161,7 +161,7 @@ $('#share').onclick=async()=>{
  $('#shareText').textContent='Resultatbilden är klar att spara.'
 }
 $('#copy').onclick=async()=>{
- const url=new URL('./',location.href);url.hash='ntlong-'+day+'-'+selected+'-'+Math.round(time*1000)
+ const url=new URL('./',location.href);url.hash='ntquick-'+day+'-'+selected+'-'+Math.round(time*1000)
  try{await navigator.clipboard.writeText(url.href);$('#shareText').textContent='Utmaningslänk kopierad'}catch{$('#shareText').textContent=url.href}
 }
 $('#again').onclick=()=>{state='menu';start()}
@@ -200,7 +200,7 @@ function stop(){if(state==='race'){radio98.stop();state='paused';pulse();show('P
 $('#back').onclick=()=>{
  state='menu';reset();$('#routes').hidden=$('#summary').hidden=false;$('#back').hidden=true
  $('#prev').hidden=$('#next').hidden=$('#car').hidden=false
- show('COSTA LUCIA　 /　45 KM','Dra för att styra • Turkosa portar ger turbo','STARTA RACE');routeUI()
+ show('COSTA LUCIA　 /　12 KM','Dra för att styra • Turkosa portar ger turbo','STARTA RACE');routeUI()
 }
 go.onclick=start;pause.onclick=stop;onblur=stop
 function advance(t){
@@ -453,7 +453,7 @@ asphalt.wrapT=T.RepeatWrapping
 const surfaces=[]
 function ribbon(l,r,y,mat){
 let geo=new T.BufferGeometry(),pts=[],uv=[],idx=[]
-for(let j=0;j<=11390;j++){let d=j*4-40;for(let i of [l,r]){pts.push(path(d)+i,y,-d);uv.push(i===l?0:1,d/20)}
+for(let j=0;j<=3140;j++){let d=j*4-40;for(let i of [l,r]){pts.push(path(d)+i,y,-d);uv.push(i===l?0:1,d/20)}
 let k=j*2;if(j)idx.push(k-2,k-1,k,k,k-1,k+1)}
 geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();surfaces.push(geo);add(scene,geo,mat)}
 const wet=basic(0xffffff,{map:asphalt})
@@ -472,7 +472,7 @@ ribbon(-8,8,0,wet);ribbon(-70,-7.95,-.01,basic(0x2c2a32));ribbon(7.95,9.5,-.01,b
 // Shoreline safety rail and illuminated edge strips.
 function rail(x,y,height,mat){
  const pts=[],idx=[]
- for(let j=0;j<=11390;j++){
+ for(let j=0;j<=3140;j++){
  let d=j*4-40,k=j*2
  pts.push(path(d)+x,y,-d,path(d)+x,y+height,-d)
  if(j)idx.push(k-2,k-1,k,k,k-1,k+1)}
@@ -563,7 +563,7 @@ function mergeBody(p){
 for(const model of heroes)mergeBody(model)
 for(const model of street)batchParts(model)
 
-for(let i=1;i<=4;i++){let d=i===4?45000:i*180,p=new T.Group();scene.add(p);p.position.set(path(d)+(i===4?0:gate(i)),0,-d);p.rotation.y=-Math.atan(slope(d));gates.push(p)
+for(let i=1;i<=4;i++){let d=i===4?12000:i*180,p=new T.Group();scene.add(p);p.position.set(path(d)+(i===4?0:gate(i)),0,-d);p.rotation.y=-Math.atan(slope(d));gates.push(p)
 let w=i===4?8:1.88
 for(let s of [-1,1]){box(p,mint,w*s,1.84,0,.09,3.68,.14);card(p,blue,w*s,1.8,.09,.9,5)}
 card(p,i===4?sign('MÅL','#fff'):turboSign,0,3.5,0,w*2,.68)
