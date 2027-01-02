@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s),c=$('canvas'),menu=$('main'),go=$('#go'),pad=$('#pad'),pause=$('#pause'),sound=$('#sound'),pi=Math.PI,S=Math.sin,C=Math.cos,clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 let state='menu',z=0,x=0,v=0,dx=0,time=0,boost=0,flash=0,hit=0,ai=[],keys={},rank=5,record=0,finish=12000,view=0
 
-function reset(){z=x=v=dx=time=boost=flash=hit=0;rank=5;ai=[-4.3,1.6,-1.7,4.4].map((p,i)=>({x:p,z:9+i*6,s:44+i*2.3,i:i+1,p}));keys={}}
+function reset(){z=x=v=dx=time=boost=flash=hit=0;rank=5;ai=[-4.3,1.6,-1.7,4.4].map((p,i)=>({x:p,z:9+i*6,s:0,pace:0,i:i+1,p}));keys={}}
 reset()
 const path=t=>32*S(t/100)+18*S(t/68)+60*S(t/190),slope=t=>.32*C(t/100)+18/68*C(t/68)+60/190*C(t/190)
 function gate(i){
@@ -22,7 +22,12 @@ let prev=z;z+=v*dt
 let i=Math.floor(z/180)
 maxSpeed=Math.max(maxSpeed,v);if(i>Math.floor(prev/180))cross(i)
 for(let a of ai){
-a.z+=dt*(a.s+3*S(time*.41+a.i))*Math.min(1,.32+time*.21);a.x=a.p+.48*S(a.z/55+a.i)
+const attack=(time+3.1*a.i)%13<2.8
+const kick=a.z>finish-1000?2.4:0
+const pace=a.pace+2.2*S(.46*time+a.i)+(attack?4:0)+kick
+a.s=Math.min(74,pace,a.s+dt*(attack?21:15))
+a.z+=dt*a.s
+a.x=a.p+.63*S(a.z/55+a.i)
 if(Math.abs(a.z-z)<4&&Math.abs(a.x-x)<2&&a.z>z&&v>a.s){v=a.s*.86;boost=0;hit=.32;dx=x<a.x?-6:6}}
 rank=1+ai.filter(a=>a.z>z).length
 if(z>=finish){time-=(z-finish)/Math.max(v,.01);z=finish;results()}}
@@ -84,7 +89,10 @@ function begin(){
  $('#end').hidden=true;$('#prompt').hidden=false
  $('#prompt').textContent=targetMs?'MÅLTID  '+clock(targetMs/1000):'TRÄFFA MITTEN   +   TURBO'
  $('#burst').hidden=false
- if(day)ai.forEach((a,i)=>{a.s=45+i*4;a.z+=i*2})
+ ai.forEach((a,i)=>{
+   a.pace=[57,61,64.5,67.5][i]+(day?0:.8)
+   a.z+=i*2
+ })
 }
 function cross(i){
  if(i*180>=finish)return
